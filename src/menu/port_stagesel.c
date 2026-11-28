@@ -552,16 +552,16 @@ gUiSongH = 14;
             /* Top decorations: preserve proportions on every aspect ratio. */
 Ps_SpriteScreen(
     TBO_STAGE_CORNER_LEFT,
-    StageSel_X(0.0f), 0.0f,
-    StageSel_X(225.0f), 159.1f,
+    StageSel_X(leftCornerX), leftCornerY,
+    StageSel_X(225.0f + leftCornerX), 159.1f + leftCornerY,
     0.0f, 0.0f, 1.0f, 1.0f,
     PS_PLAIN, 0x80
 );
 
 Ps_SpriteScreen(
     sCornerRightArt,
-    StageSel_X(sCanvasW - 158.4f), 0.0f,
-    StageSel_X(sCanvasW), 160.3f,
+    StageSel_X(sCanvasW - 158.4f + rightCornerX), rightCornerY,
+    StageSel_X(sCanvasW + rightCornerX), 160.3f + rightCornerY,
     0.0f, 0.0f, 1.0f, 1.0f,
     PS_PLAIN, 0x80
 );
