@@ -193,7 +193,7 @@ void PortStageSel_Begin(void) {
     sVisiblePage = 0;
     sStageBeforeBgm = 0;
     sStageBgmFromTop = 0;
-
+    sCornerAnimStarted = 0;
     roll = StageSel_Random() % 100;
 
     if (roll < 5) {
@@ -377,6 +377,8 @@ void PortStageSel_Draw(const PortStageSelView *view) {
     f32 cellW;
     f32 gridX;
     f32 gridWidth;
+        f32 leftCornerX, leftCornerY;
+    f32 rightCornerX, rightCornerY;
 
     if (!sEnabled || view == NULL || view->ids == NULL || view->stagePack == NULL) {
         return;
@@ -388,6 +390,10 @@ void PortStageSel_Draw(const PortStageSelView *view) {
      * their proportions when presented on a widescreen display.
      */
     sCanvasW = 512.0f * (f32)Port_AspectMilli() / 1333.0f;
+        StageSel_GetCornerOffsets(
+        &leftCornerX, &leftCornerY,
+        &rightCornerX, &rightCornerY
+    );
 
  margin = 18.0f;
 gap = 8.0f;
