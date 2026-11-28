@@ -36,6 +36,58 @@ static s32 sVisiblePage = 0;
 static f32 sCanvasW = 512.0f;
 static u32 sEggRandomState;
 static s32 sCornerRightArt = TBO_STAGE_CORNER_RIGHT;
+/* Animación ambiental de las nubes decorativas. */
+static struct timespec sCornerAnimStart;
+static s32 sCornerAnimStarted;
+
+static f32 StageSel_SmoothWave(f32 phase) {
+    f32 t;
+
+    if (phase >= 1.0f) {
+        phase -= 1.0f;
+    }
+
+    if (phase < 0.5f) {
+        t = phase * 2.0f;
+        t = t * t * (3.0f - 2.0f * t);
+        return -1.0f + 2.0f * t;
+    }
+
+    t = (phase - 0.5f) * 2.0f;
+    t = t * t * (3.0f - 2.0f * t);
+    return 1.0f - 2.0f * t;
+}
+
+static void StageSel_GetCornerOffsets(
+    f32 *leftX, f32 *leftY,
+    f32 *rightX, f32 *rightY
+) {
+    struct timespec now;
+    f32 elapsed;
+    f32 phase;
+
+    *leftX = *leftY = *rightX = *rightY = 0.0f;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
+        return;
+    }
+
+    if (!sCornerAnimStarted) {
+        sCornerAnimStart = now;
+        sCornerAnimStarted = 1;
+    }
+
+    elapsed = (f32)(now.tv_sec - sCornerAnimStart.tv_sec) +
+        (f32)(now.tv_nsec - sCornerAnimStart.tv_nsec) / 1000000000.0f;
+
+    phase = elapsed / 9.0f;
+    phase -= (f32)(u32)phase;
+
+    *leftX = StageSel_SmoothWave(phase) * 1.0f;
+    *leftY = StageSel_SmoothWave(phase + 0.25f) * 0.5f;
+    *rightX = StageSel_SmoothWave(phase + 0.38f) * 1.0f;
+    *rightY = StageSel_SmoothWave(phase + 0.63f) * 0.5f;
+}
 static u32 StageSel_Random(void) {
     if (sEggRandomState == 0) {
         sEggRandomState = (u32)time(NULL) ^ (u32)clock() ^ 0xA53C91E7u;
